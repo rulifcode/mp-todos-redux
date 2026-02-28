@@ -1,71 +1,114 @@
-const API_URL = "https://jsonplaceholder.typicode.com/todos?_limit=5";
+const API_URL = "https://jsonplaceholder.typicode.com/todos";
 
-//melakukan fetch data dari API dan mengirimkan action ke reducer berdasarkan hasilnya
+//bagian untuk mengambil data todos dar server dengan menggunakan thunk untuk menangani action asingkron
 export const fetchTodos = () => async (dispatch) => {
   dispatch({ type: "FETCH_TODOS_REQUEST" });
-//membuat permintaan GET ke API untuk mengambil daftar ke todos
+
+  //penggunaan try catch untuk menangani error jika terjadi kegagalan pada saat proses pengambilan data dari server
   try {
-    const res = await fetch(API_URL);
+    const res = await fetch(`${API_URL}?_limit=10`);
+
+    if (!res.ok) {
+      throw new Error("Gagal mengambil data todos");
+    }
+
     const data = await res.json();
+
     dispatch({ type: "FETCH_TODOS_SUCCESS", payload: data });
+
+    return data;
   } catch (err) {
     dispatch({ type: "FETCH_TODOS_FAILURE", payload: err.message });
+    throw err;
   }
 };
 
-//menambahkan todo baru dengan mengirimkan permintaan post ke api dan mengirimkan actionnya ke reducer
+//add todo 
 export const addTodo = (title) => async (dispatch) => {
-  dispatch({ type: "ADD_TODO_REQUEST" });
+  const tempId = Date.now(); // id sementara
 
-  //pengkondisian bahwa judul title tidak boleh kosong
+  // langsung tambah ke UI dulu
+  dispatch({
+    type: "ADD_TODO_SUCCESS",
+    payload: {
+      id: tempId,
+      title,
+      completed: false,
+      userId: 1,
+    },
+  });
+//lalu simpan ke server
   try {
     const res = await fetch(API_URL, {
       method: "POST",
-      body: JSON.stringify({//stringify digunakan untuk mengubah data menjadi format json
+      body: JSON.stringify({
         title,
-        completed: false, //jika false maka todo belum selesai dan jika true maka todo sudah selesai 
-        userId: 1, 
+        completed: false,
+        userId: 1,
       }),
       headers: {
         "Content-Type": "application/json",
       },
     });
-    const data = await res.json();
-    dispatch({ type: "ADD_TODO_SUCCESS", payload: data });
+
+    if (!res.ok) {
+      throw new Error("Gagal menambahkan todo");
+    }
+
+    return await res.json();
   } catch (err) {
-    dispatch({ type: "ADD_TODO_FAILURE", payload: err.message });
+    // rollback kalau gagal
+    dispatch({
+      type: "DELETE_TODO_SUCCESS",
+      payload: tempId,
+    });
+
+    throw err;
   }
 };
 
-//bagian untuk menghapus todo dengan mengirimkan permintaan delete ke api sekaligus -> action ke reducer untuk menghapus todo 
+//delete todo
 export const deleteTodo = (id) => async (dispatch) => {
-  dispatch({ type: "DELETE_TODO_REQUEST" });
-//melakukan try cath untuk menangani error jika terjadi kesalahan saat delete 
+  // langsung hapus dari UI dulu
+  dispatch({ type: "DELETE_TODO_SUCCESS", payload: id });
+
   try {
-    await fetch(`${API_URL}/${id}`, {
+    const res = await fetch(`${API_URL}/${id}`, {
       method: "DELETE",
     });
-    dispatch({ type: "DELETE_TODO_SUCCESS", payload: id });
+
+    if (!res.ok) {
+      throw new Error("Gagal menghapus todo");
+    }
+
+    return id;
   } catch (err) {
-    dispatch({ type: "DELETE_TODO_FAILURE", payload: err.message });
+    throw err;
   }
 };
 
-//bagian untuk toggle todo yang sudah selesai atau belum dengan mengirimkan permintaan patch ke api 
-export const toggleTodo = (id) => async (dispatch) => {
-  dispatch({ type: "TOGGLE_TODO_REQUEST" });
+//toggle status todo
+export const toggleTodo = (id, completed) => async (dispatch) => {
+  // langsung update UI dulu
+  dispatch({ type: "TOGGLE_TODO_SUCCESS", payload: id });
 
   try {
-    await fetch(`${API_URL}/${id}`, {
+    const res = await fetch(`${API_URL}/${id}`, {
       method: "PATCH",
-      body: JSON.stringify({ completed: true }),
+      body: JSON.stringify({ completed: !completed }),
       headers: {
         "Content-Type": "application/json",
       },
     });
 
-    dispatch({ type: "TOGGLE_TODO_SUCCESS", payload: id });
+    if (!res.ok) {
+      throw new Error("Gagal mengubah status todo");
+    }
+
+    return id;
   } catch (err) {
-    dispatch({ type: "TOGGLE_TODO_FAILURE", payload: err.message });
+    // rollback kalau gagal
+    dispatch({ type: "TOGGLE_TODO_SUCCESS", payload: id });
+    throw err;
   }
 };

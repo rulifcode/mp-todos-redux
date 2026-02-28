@@ -1,0 +1,66 @@
+// Jest Snapshot v1, https://jestjs.io/docs/snapshot-testing
+
+exports[`TodoItem Snapshot matches snapshot 1`] = `
+<div
+  className="flex items-center justify-between p-3 border rounded bg-white"
+>
+  <div
+    className="flex items-center gap-3 cursor-pointer group"
+    onClick={[Function]}
+  >
+    <div
+      className="
+              w-6 h-6 rounded-full
+              flex items-center justify-center
+              transition-all duration-200
+              border-2 border-[#4EA8DE] bg-transparent
+              group-hover:border-[#1E6F9F] group-hover:bg-[#1E6F9F]/10
+            "
+    />
+    <span
+      className=""
+    >
+      Test Todo
+    </span>
+  </div>
+  <button
+    className="
+ w-6 h-6
+ flex items-center justify-center
+ rounded-[4px]
+ text-gray-400
+ transition-all duration-200
+ hover:bg-gray-400
+ hover:text-[#E25858]
+ "
+    onClick={[Function]}
+  >
+    <svg
+      fill="none"
+      height="16"
+      stroke="currentColor"
+      strokeLinecap="round"
+      strokeLinejoin="round"
+      strokeWidth="2"
+      viewBox="0 0 24 24"
+      width="16"
+    >
+      <polyline
+        points="3 6 5 6 21 6"
+      />
+      <path
+        d="M19 6l-1 14H6L5 6"
+      />
+      <path
+        d="M10 11v6"
+      />
+      <path
+        d="M14 11v6"
+      />
+      <path
+        d="M9 6V4h6v2"
+      />
+    </svg>
+  </button>
+</div>
+`;

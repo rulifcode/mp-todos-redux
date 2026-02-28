@@ -1,18 +1,31 @@
 import { useState } from "react";
 import { useDispatch } from "react-redux";
 import { addTodo } from "../../redux/todos/todoThunk";
+import { toast } from "react-toastify";
 
 //bagian untuk tampilan form input untuk menambahkan todo baru
 const TodoInput = () => {
   const [title, setTitle] = useState("");
   const dispatch = useDispatch();
 
-  const handleSubmit = (e) => {
-    e.preventDefault();
-    if (!title.trim()) return;
-    dispatch(addTodo(title));
+  //disini saya update toask di handle submit untuk memberikan validasi jika title kosong dan memberikan notifikasi jika
+  //todo berhasil ditambahkan atau gagal menambahkan todo
+const handleSubmit = async (e) => {
+  e.preventDefault();
+
+  if (!title.trim()) {
+    toast.warning("Judul tidak boleh kosong!");
+    return;
+  }
+
+  try {
+    await dispatch(addTodo(title));
+    toast.success("Todo berhasil ditambahkan!");
     setTitle("");
-  };
+  } catch (error) {
+    toast.error(error.message);
+  }
+};
 
   return (
     <form

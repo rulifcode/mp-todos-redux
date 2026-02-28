@@ -1,7 +1,14 @@
+import React, { useMemo } from "react";
 import TodoItem from "./TodoItem";
 
-//untuk menamppilkan list todo, dan jika list todo ksong maka akan menmpilkan pesan bahwa tidak ada todo
-const TodoList = ({ todos }) => {
+const TodoList = React.memo(({ todos }) => {
+  // Memoize mapping supaya tidak dibuat ulang kalau todos sama
+  const renderedTodos = useMemo(() => {
+    return todos.map((todo) => (
+      <TodoItem key={todo.id} todo={todo} />
+    ));
+  }, [todos]);
+
   if (todos.length === 0) {
     return (
       <div className="flex flex-col items-center justify-center py-12 px-4 text-center">
@@ -29,14 +36,11 @@ const TodoList = ({ todos }) => {
     );
   }
 
-  //mealkukan map untuk menampilkan list todo yang sudah di fetch dari api
   return (
     <ul className="flex flex-col gap-3 w-full px-4 sm:px-0">
-      {todos.map((todo) => (
-        <TodoItem key={todo.id} todo={todo} />
-      ))}
+      {renderedTodos}
     </ul>
   );
-};
+});
 
 export default TodoList;
